@@ -8,6 +8,7 @@ import com.example.homework4.data.local.AppDatabase
 import com.example.homework4.data.model.CountryDto
 import com.example.homework4.data.model.FlagsDto
 import com.example.homework4.data.model.NameDto
+import com.example.homework4.data.model.PopularCountries
 import com.example.homework4.data.repository.DefaultCountriesRepository
 import com.example.homework4.fakes.FakeCountriesApi
 import kotlinx.coroutines.runBlocking
@@ -21,7 +22,6 @@ import org.junit.runner.RunWith
 class DefaultCountriesRepositoryIntegrationTest {
 
     private lateinit var db: AppDatabase
-    private lateinit var dao: com.example.homework4.data.local.FavouritesDao
     private lateinit var api: FakeCountriesApi
     private lateinit var repo: DefaultCountriesRepository
 
@@ -31,9 +31,14 @@ class DefaultCountriesRepositoryIntegrationTest {
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .allowMainThreadQueries()
             .build()
-        dao = db.favouritesDao()
         api = FakeCountriesApi()
-        repo = DefaultCountriesRepository(api, dao)
+        repo = DefaultCountriesRepository(
+            api = api,
+            favouritesDao = db.favouritesDao(),
+            cachedCountriesDao = db.cachedCountriesDao(),
+            recentCountriesDao = db.recentCountriesDao(),
+            countryNotesDao = db.countryNotesDao()
+        )
     }
 
     @After
@@ -57,6 +62,7 @@ class DefaultCountriesRepositoryIntegrationTest {
         repo.addFavourite(country)
         val loaded = repo.getFavourites().single()
         assertEquals(country.population, loaded.population)
+        assertEquals(country.area, loaded.area, 0.0)
         assertEquals(country.flagUrl, loaded.flagUrl)
     }
 
@@ -69,6 +75,7 @@ class DefaultCountriesRepositoryIntegrationTest {
                 capital = listOf("Z-Cap"),
                 region = "Z",
                 population = 42L,
+                area = 12.0,
                 flags = FlagsDto("https://z.png")
             )
         )
@@ -76,5 +83,38 @@ class DefaultCountriesRepositoryIntegrationTest {
         assertEquals(1, list.size)
         assertEquals("ZZ", list[0].code)
         assertEquals("Zed", list[0].name)
+    }
+
+    @Test
+    fun loadAll_afterRefreshReadsCachedDataWhenNetworkFails() = runBlocking {
+        api.countries = listOf(
+            CountryDto(
+                cca2 = "CA",
+                name = NameDto("Cacheland"),
+                capital = listOf("Cache City"),
+                region = "Test",
+                population = 7L,
+                area = 14.0,
+                flags = FlagsDto("https://cache.png")
+            )
+        )
+        repo.refreshCountries()
+        api.failAllRequests = true
+
+        val list = repo.loadAll()
+
+        assertEquals(1, list.size)
+        assertEquals("CA", list.single().code)
+    }
+
+    @Test
+    fun refreshCountries_whenNetworkFailsAndCacheIsEmpty_usesPopularCountries() = runBlocking {
+        api.failAllRequests = true
+
+        val result = repo.refreshCountries()
+        val list = repo.loadAll()
+
+        assertEquals(PopularCountries.list.size, result.cachedCountries)
+        assertEquals(PopularCountries.list.first().code, list.first().code)
     }
 }

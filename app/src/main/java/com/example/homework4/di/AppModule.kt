@@ -2,8 +2,12 @@ package com.example.homework4.di
 
 import android.content.Context
 import androidx.room.Room
+import androidx.work.WorkManager
 import com.example.homework4.data.local.AppDatabase
+import com.example.homework4.data.local.CachedCountriesDao
+import com.example.homework4.data.local.CountryNotesDao
 import com.example.homework4.data.local.FavouritesDao
+import com.example.homework4.data.local.RecentCountriesDao
 import com.example.homework4.data.remote.CountriesApi
 import dagger.Module
 import dagger.Provides
@@ -40,6 +44,23 @@ object AppModule {
 
         return db.favouritesDao()
     }
+
+    @Provides
+    fun provideCachedCountriesDao(db: AppDatabase): CachedCountriesDao =
+        db.cachedCountriesDao()
+
+    @Provides
+    fun provideRecentCountriesDao(db: AppDatabase): RecentCountriesDao =
+        db.recentCountriesDao()
+
+    @Provides
+    fun provideCountryNotesDao(db: AppDatabase): CountryNotesDao =
+        db.countryNotesDao()
+
+    @Provides
+    @Singleton
+    fun provideWorkManager(@ApplicationContext context: Context): WorkManager =
+        WorkManager.getInstance(context)
 
     @Provides
     @Singleton

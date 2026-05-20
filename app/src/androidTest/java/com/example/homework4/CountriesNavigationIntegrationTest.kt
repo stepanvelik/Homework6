@@ -56,3 +56,4 @@ class CountriesNavigationIntegrationTest {
         composeRule.onNodeWithText("Детали страны").assertIsDisplayed()
     }
 }
+

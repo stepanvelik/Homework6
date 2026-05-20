@@ -18,6 +18,8 @@ data class FavouriteCountryEntity(
 
     val population: Long,
 
+    val area: Double,
+
     val flagUrl: String
 ) {
     fun toCountry(): Country = Country(
@@ -26,6 +28,7 @@ data class FavouriteCountryEntity(
         capital = capital,
         region = region,
         population = population,
+        area = area,
         flagUrl = flagUrl
     )
 
@@ -36,6 +39,7 @@ data class FavouriteCountryEntity(
             capital = country.capital,
             region = country.region,
             population = country.population,
+            area = country.area,
             flagUrl = country.flagUrl
         )
     }

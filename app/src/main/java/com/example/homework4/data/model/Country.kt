@@ -6,6 +6,7 @@ data class Country(
     val capital: String,
     val region: String,
     val population: Long,
+    val area: Double,
     val flagUrl: String
 )
 
@@ -16,5 +17,6 @@ fun CountryDto.toDomain(): Country =
         capital = capital?.firstOrNull() ?: "—",
         region = region,
         population = population,
+        area = area,
         flagUrl = flags.png
     )

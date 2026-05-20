@@ -6,6 +6,7 @@ data class CountryDto(
     val capital: List<String>?,
     val region: String,
     val population: Long,
+    val area: Double,
     val flags: FlagsDto
 )
 

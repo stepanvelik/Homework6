@@ -26,6 +26,15 @@ fun TestNavGraph(vm: CountriesListViewModel) {
                 },
                 onFavouritesClick = {
                     navController.navigate("favourites")
+                },
+                onRecentClick = {
+                    navController.navigate("recent")
+                },
+                onPlanClick = {
+                    navController.navigate("personal")
+                },
+                onSettingsClick = {
+                    navController.navigate("settings")
                 }
             )
         }

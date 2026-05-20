@@ -17,6 +17,7 @@ class CountryDtoMappingTest {
             capital = listOf("Washington"),
             region = "Americas",
             population = 3L,
+            area = 9.5,
             flags = FlagsDto("https://flag.png")
         )
 
@@ -27,6 +28,7 @@ class CountryDtoMappingTest {
         assertEquals("Washington", country.capital)
         assertEquals("Americas", country.region)
         assertEquals(3L, country.population)
+        assertEquals(9.5, country.area, 0.0)
         assertEquals("https://flag.png", country.flagUrl)
     }
 
@@ -38,6 +40,7 @@ class CountryDtoMappingTest {
             capital = emptyList(),
             region = "R",
             population = 0L,
+            area = 0.0,
             flags = FlagsDto("https://x.png")
         )
 

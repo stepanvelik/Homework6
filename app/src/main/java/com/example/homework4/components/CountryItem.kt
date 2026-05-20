@@ -17,6 +17,7 @@ import com.example.homework4.data.model.Country
 fun CountryItem(
     country: Country,
     isFavourite: Boolean,
+    statusLabel: String? = null,
     onClick: () -> Unit,
     onFavourite: () -> Unit
 ) {
@@ -36,6 +37,15 @@ fun CountryItem(
             Column(modifier = Modifier.weight(1f)) {
                 Text(country.name, style = MaterialTheme.typography.titleMedium)
                 Text(country.region)
+                Text("Население: ${country.population}")
+                Text("Площадь: ${country.area.toLong()} км²")
+                if (statusLabel != null) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    AssistChip(
+                        onClick = onClick,
+                        label = { Text(statusLabel) }
+                    )
+                }
             }
             IconButton(onClick = onFavourite) {
                 Icon(

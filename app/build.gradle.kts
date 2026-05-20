@@ -108,6 +108,11 @@ dependencies {
     // DataStore
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
+    // WorkManager
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    implementation("androidx.hilt:hilt-work:1.2.0")
+    kapt("androidx.hilt:hilt-compiler:1.2.0")
+
     // Tests — явный junit:junit нужен и для test, и для androidTest (org.junit.*),
     // иначе в IDE часто «Unresolved reference» на @Test / Assert, даже если сборка Gradle ок.
     testImplementation(libs.junit)
